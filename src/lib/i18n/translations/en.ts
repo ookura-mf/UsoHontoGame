@@ -22,6 +22,8 @@ export const en: Translations = {
     no: 'No',
     checkmark: 'Checkmark',
     reset: 'Reset',
+    search: 'Search',
+    searchPlaceholder: 'Search by game name...',
   },
 
   navigation: {

@@ -22,6 +22,8 @@ export const ja: Translations = {
     no: 'いいえ',
     checkmark: 'チェックマーク',
     reset: 'リセット',
+    search: '検索',
+    searchPlaceholder: 'ゲーム名で検索...',
   },
 
   navigation: {

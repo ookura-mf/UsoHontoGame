@@ -9,6 +9,7 @@ import { NicknameInput } from '@/components/domain/session/NicknameInput';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Header } from '@/components/ui/Header';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useSearch } from '@/hooks/useSearch';
 import type { TopPageProps } from './TopPage.types';
 
 /**
@@ -43,6 +44,11 @@ export function TopPageNicknameSetup() {
  */
 export function TopPage({ nickname, games, currentSessionId }: TopPageProps) {
   const { t } = useLanguage();
+  const { searchQuery, setSearchQuery, filteredItems: filteredGames, hasResults } = useSearch({
+    items: games ?? [],
+    searchKey: 'title',
+  });
+
   const hasGames = games && games.length > 0;
 
   return (
@@ -56,17 +62,48 @@ export function TopPage({ nickname, games, currentSessionId }: TopPageProps) {
             </h1>
           </div>
 
-          <div className="mb-6">
+          <div className="mb-6 flex items-center justify-between gap-4">
             <h2 className="text-2xl font-semibold text-gray-800">{t('game.activeGames')}</h2>
+            {hasGames && (
+              <div className="relative w-72">
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t('common.searchPlaceholder')}
+                  className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-4 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  aria-label={t('common.search')}
+                />
+                <svg
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </div>
+            )}
           </div>
 
-          {hasGames ? (
-            <ActiveGamesList games={games} currentSessionId={currentSessionId} />
-          ) : (
+          {!hasGames ? (
             <EmptyState
               message={t('emptyState.noActiveGames')}
               subMessage={t('emptyState.waitForGames')}
             />
+          ) : !hasResults ? (
+            <EmptyState
+              message={t('emptyState.noGamesFound')}
+              subMessage={`"${searchQuery}"`}
+            />
+          ) : (
+            <ActiveGamesList games={filteredGames} currentSessionId={currentSessionId} />
           )}
         </div>
       </div>

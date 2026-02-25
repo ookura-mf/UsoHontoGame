@@ -37,6 +37,8 @@ export interface CommonTranslations {
   no: string;
   checkmark: string;
   reset: string;
+  search: string;
+  searchPlaceholder: string;
 }
 
 /**
