@@ -22,4 +22,7 @@ export interface TopPageProps {
   games: ActiveGameListItem[];
   /** Current user's session ID (for creator authorization) */
   currentSessionId: string;
+  hasMore: boolean;
+  fetchNextPage: () => void;
+  isFetchingNextPage: boolean;
 }

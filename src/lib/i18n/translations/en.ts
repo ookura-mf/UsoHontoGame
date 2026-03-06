@@ -292,6 +292,7 @@ export const en: Translations = {
       gameClosed: 'Game closed',
       statusUpdated: 'Status updated',
       cannotEdit: 'Cannot edit closed games',
+      allDisplayed: 'All displayed',
     },
   },
 

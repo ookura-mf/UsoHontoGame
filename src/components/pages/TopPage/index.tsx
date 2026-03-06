@@ -11,6 +11,7 @@ import { Header } from '@/components/ui/Header';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSearch } from '@/hooks/useSearch';
 import type { TopPageProps } from './TopPage.types';
+import { useInView } from 'react-intersection-observer';
 
 /**
  * TopPageNicknameSetup - Component for nickname setup state
@@ -42,12 +43,19 @@ export function TopPageNicknameSetup() {
  *
  * @param props - Component props including nickname, games, and currentSessionId
  */
-export function TopPage({ nickname, games, currentSessionId }: TopPageProps) {
+export function TopPage({ nickname, games, currentSessionId, hasMore, fetchNextPage, isFetchingNextPage }: TopPageProps) {
   const { t } = useLanguage();
   const { searchQuery, setSearchQuery, filteredItems: filteredGames, hasResults } = useSearch({
     items: games ?? [],
     searchKey: 'title',
   });
+
+  const { ref: loadMoreRef } = useInView({
+    onChange: (inView) => {
+      if (inView && hasMore && !isFetchingNextPage) {
+        fetchNextPage();
+      }
+  }});
 
   const hasGames = games && games.length > 0;
 
@@ -103,7 +111,15 @@ export function TopPage({ nickname, games, currentSessionId }: TopPageProps) {
               subMessage={`"${searchQuery}"`}
             />
           ) : (
-            <ActiveGamesList games={filteredGames} currentSessionId={currentSessionId} />
+            <>
+              <ActiveGamesList games={filteredGames} currentSessionId={currentSessionId} />
+              {!hasMore && (
+                <div className="mt-6 flex items-center justify-center">
+                  <span className="text-gray-500">{t('status.messages.allDisplayed')}</span>
+                </div>
+              )}
+              <div ref={loadMoreRef} className="h-10" />
+            </>
           )}
         </div>
       </div>

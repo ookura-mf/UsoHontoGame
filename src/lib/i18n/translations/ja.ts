@@ -292,6 +292,7 @@ export const ja: Translations = {
       gameClosed: 'ゲームを締め切りました',
       statusUpdated: 'ステータスを更新しました',
       cannotEdit: '締切状態のゲームは変更できません',
+      allDisplayed: 'すべて表示しました',
     },
   },
 

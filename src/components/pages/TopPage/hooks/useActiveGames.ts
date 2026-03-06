@@ -8,7 +8,7 @@
 
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import type { ActiveGameListItem } from '@/types/game';
 
 export interface UseActiveGamesOptions {
@@ -33,6 +33,8 @@ export interface UseActiveGamesResult {
   hasMore: boolean;
   /** Total count of active games */
   total: number;
+  fetchNextPage: () => void;
+  isFetchingNextPage: boolean;
 }
 
 /**
@@ -62,12 +64,16 @@ export function useActiveGames(options: UseActiveGamesOptions = {}): UseActiveGa
     isFetching,
     error,
     refetch: queryRefetch,
-  } = useQuery({
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
     queryKey: ['activeGames', { limit }],
-    queryFn: async () => {
+    queryFn: async ({ pageParam }) => {
       // Fetch from API endpoint instead of server action
       const params = new URLSearchParams();
       if (limit) params.append('limit', limit.toString());
+      if (pageParam) params.append('cursor', pageParam.toString());
 
       const response = await fetch(`/api/games/active?${params.toString()}`, {
         method: 'GET',
@@ -80,15 +86,10 @@ export function useActiveGames(options: UseActiveGamesOptions = {}): UseActiveGa
         throw new Error(error.details || error.error || 'Failed to fetch active games');
       }
 
-      const result = await response.json();
-
-      return {
-        games: result.games,
-        hasMore: result.hasMore,
-        nextCursor: result.nextCursor,
-        total: result.total,
-      };
+      return response.json()
     },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     refetchInterval,
     refetchIntervalInBackground: true,
     staleTime: 30000, // Consider data stale after 30 seconds
@@ -101,13 +102,18 @@ export function useActiveGames(options: UseActiveGamesOptions = {}): UseActiveGa
     await queryRefetch();
   };
 
+  const games = data?.pages.flatMap(page => page.games) ?? [];
+  const total = data?.pages[0]?.total ?? 0; // Total count is usually in the first page
+
   return {
-    games: data?.games ?? [],
+    games,
     isLoading,
     isFetching,
     error: error as Error | null,
     refetch,
-    hasMore: data?.hasMore ?? false,
-    total: data?.total ?? 0,
+    hasMore: hasNextPage ?? false,
+    fetchNextPage,
+    total,
+    isFetchingNextPage,
   };
 }

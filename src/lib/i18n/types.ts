@@ -358,6 +358,7 @@ export interface StatusTranslations {
     gameClosed: string;
     statusUpdated: string;
     cannotEdit: string;
+    allDisplayed: string;
   };
 }
 

@@ -27,7 +27,7 @@ export interface TopPageWithDataProps {
  */
 export function TopPageWithData({ nickname, currentSessionId }: TopPageWithDataProps) {
   const { t } = useLanguage();
-  const { games, isLoading, isFetching, error, refetch } = useActiveGames();
+  const { games, isLoading, isFetching, error, refetch, hasMore, fetchNextPage, isFetchingNextPage } = useActiveGames();
 
   // Show loading skeleton only on initial load
   if (isLoading) {
@@ -121,7 +121,7 @@ export function TopPageWithData({ nickname, currentSessionId }: TopPageWithDataP
   return (
     <>
       {loadingIndicator}
-      <TopPage nickname={nickname} games={games} currentSessionId={currentSessionId} />
+      <TopPage nickname={nickname} games={games} currentSessionId={currentSessionId} hasMore={hasMore} fetchNextPage={fetchNextPage} isFetchingNextPage={isFetchingNextPage} />
     </>
   );
 }
